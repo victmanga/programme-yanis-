@@ -6,6 +6,10 @@
 <title>Programme Yanis PPL</title>
 <meta name="claude:search" content="Carnet de musculation Push Pull Legs en trois séances par semaine, à ouvrir sur un téléphone à la salle. L'accueil affiche la semaine, le poids du corps et les trois séances. Dans chaque séance on note la charge et les répétitions de chaque série, et les valeurs de la semaine précédente apparaissent en gris dans les champs. Des flèches permettent de passer d'une semaine à l'autre. Journal d'entraînement, suivi de surcharge progressive.">
 <meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f141d">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -308,6 +312,7 @@ select{font:600 17px/1.2 var(--body);color:var(--ink);background:var(--surface);
     if(day)session(day);else if(id==='stats')stats();else home();
   }
   window.addEventListener('hashchange',render);
+  try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
   render();
 })();
 </script>
