@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programme Yanis PPL</title>
+<meta name="claude:search" content="Carnet de musculation Push Pull Legs en trois séances par semaine, à ouvrir sur un téléphone à la salle. L'accueil affiche la semaine, le poids du corps et les trois séances. Dans chaque séance on note la charge et les répétitions de chaque série, et les valeurs de la semaine précédente apparaissent en gris dans les champs. Des flèches permettent de passer d'une semaine à l'autre. Journal d'entraînement, suivi de surcharge progressive.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Plan : carnet de salle sur une colonne étroite, accueil par semaine puis une vue par séance, indigo + vermillon */
+:root{--bg:#eef0f3;--surface:#fff;--ink:#131a26;--muted:#5b6676;--ghost:#a3acb9;--line:#d5dae2;--accent:#cf3d27;--indigo:#223a6b;
+--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f141d;--surface:#18202d;--ink:#e9edf3;--muted:#96a2b5;--ghost:#5d6a7e;--line:#2b3547;--accent:#ff6f57;--indigo:#9db9f2}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f141d;--surface:#18202d;--ink:#e9edf3;--muted:#96a2b5;--ghost:#5d6a7e;--line:#2b3547;--accent:#ff6f57;--indigo:#9db9f2}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body)}
+main{max-width:520px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.05;letter-spacing:.01em;text-transform:uppercase}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Semaine */
+.week{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:stretch}
+.week button{background:var(--surface);border:1px solid var(--line);border-radius:6px;font:700 26px/1 var(--display);min-height:52px}
+.week .label{background:var(--surface);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px}
+.week .label b{font:700 24px/1.1 var(--display);text-transform:uppercase}
+.week .label span{font-size:13px;color:var(--muted)}
+.week .label span.now{color:var(--accent);font-weight:600}
+.today{align-self:center;background:none;border:0;color:var(--indigo);font-weight:600;font-size:15px;text-decoration:underline;padding:4px 8px}
+
+/* Champs */
+input{font:600 20px/1.2 var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px 8px;width:100%;min-width:0;text-align:center;font-variant-numeric:tabular-nums}
+input::placeholder{color:var(--ghost);opacity:1;font-weight:500}
+
+/* Accueil */
+.bw{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;grid-template-columns:1fr 120px;gap:12px;align-items:center}
+.bw label{font-weight:600}
+.bw small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.days{display:flex;flex-direction:column;gap:10px}
+.daylink{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--indigo);border-radius:6px;padding:16px}
+.daylink h2{font-size:34px}
+.daylink p{font-size:14px;color:var(--muted)}
+.daylink .count{font:600 14px/1 var(--body);padding:7px 9px;border-radius:4px;border:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+.daylink.bonus{border-left-color:var(--line);padding:12px 16px}
+.daylink.bonus h2{font-size:26px}
+.daylink.done{border-left-color:var(--accent)}
+.daylink.done .count{background:var(--indigo);border-color:var(--indigo);color:var(--bg)}
+details{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+summary{font-weight:600;cursor:pointer}
+details ol{margin:12px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+details li::marker{color:var(--accent);font-weight:600}
+.note{font-size:13px;color:var(--muted)}
+.gate{display:flex;flex-direction:column;gap:12px;padding-top:18vh}
+.gate h1{font-size:46px}
+.gate label{font-weight:600}
+.gate button{background:var(--indigo);color:var(--bg);border:0;border-radius:6px;padding:14px;font:700 22px/1 var(--display);text-transform:uppercase;letter-spacing:.04em}
+.gate p{color:var(--accent);font-weight:600;min-height:1.5em}
+.statlink{display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:var(--ink);font-weight:600;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.statlink span{color:var(--accent);font:700 24px/1 var(--display)}
+/* Statistiques */
+.pick{display:flex;flex-direction:column;gap:6px}
+.pick label{font:600 12px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+select{font:600 17px/1.2 var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px;width:100%}
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 12px 8px;display:flex;flex-direction:column;gap:8px}
+.chart h2{font-size:22px;text-transform:none;font-weight:600}
+.chart p{font-size:13px;color:var(--muted)}
+.chart svg{display:block;width:100%;height:auto}
+.chart .empty{padding:28px 8px;text-align:center;font-size:15px}
+.hist{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+.hist li{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.hist li:first-child{border-top:0}
+.hist span{color:var(--muted)}
+.hist b{font-weight:600}
+.poster{display:block;width:180px;max-width:100%;height:auto;align-self:center;border-radius:6px}
+
+/* Séance */
+.back{align-self:flex-start;text-decoration:none;color:var(--indigo);font-weight:600;padding:6px 0}
+.head h1{font-size:46px}
+.head p{color:var(--muted);font-size:14px}
+.ex{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.ex .top{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:baseline}
+.ex .n{font:700 26px/1 var(--display);color:var(--accent)}
+.ex h3{font-size:23px;font-weight:600;text-transform:none;line-height:1.1}
+.ex .meta{font-size:14px;color:var(--muted)}
+.ex .meta b{color:var(--ink);font-weight:600}
+.ex .cue{font-size:14px}
+.sets{display:flex;flex-direction:column;gap:6px}
+.set{display:grid;grid-template-columns:22px 1fr 14px 1fr;gap:8px;align-items:center}
+.set .i{font:600 13px/1 var(--body);color:var(--muted);text-align:center}
+.set .x{color:var(--muted);text-align:center}
+.cols{display:grid;grid-template-columns:22px 1fr 14px 1fr;gap:8px;font:600 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<main id="app"><noscript>Cette page a besoin de JavaScript pour enregistrer tes séances.</noscript></main>
+<script>
+(function(){
+  var P=[
+    {id:'push',name:'Push',sub:'Pectoraux, épaules, triceps',ex:[
+      {id:'push-1',n:'Chest press machine',s:3,r:'6 à 10',rest:'2-3 min',cue:'Poignées au milieu des pecs, dos collé au dossier.'},
+      {id:'push-2',n:'Développé épaules aux haltères, assis',s:2,r:'8 à 12',rest:'2-3 min',cue:'Banc presque droit. Haltères à hauteur des oreilles, pousse au-dessus de la tête.'},
+      {id:'push-3',n:'Pec deck (butterfly)',s:2,r:'10 à 15',rest:'1 min 30',cue:'Bras loin en arrière pour étirer les pecs.'},
+      {id:'push-4',n:'Élévations latérales machine',s:3,r:'12 à 20',rest:'1 min 30',cue:'Coudes à hauteur d\'épaules, épaules basses.'},
+      {id:'push-5',n:'Extension triceps à la poulie haute',s:3,r:'10 à 15',rest:'1 min 30',cue:'Coudes collés au corps, bras tendus en bas.'}
+    ]},
+    {id:'pull',name:'Pull',sub:'Dos, biceps, arrière d\'épaules',ex:[
+      {id:'pull-1',n:'Tractions',s:3,r:'3 à 8',rest:'2-3 min',unit:'Aide',ph:'élastique',text:true,cue:'Séries 1 et 2 avec élastique. Série 3 en négatives : monte en sautant, descends en 5 secondes.'},
+      {id:'pull-2',n:'Tirage vertical',s:2,r:'8 à 12',rest:'2-3 min',cue:'Barre vers le haut des pecs, bras tendus au retour.'},
+      {id:'pull-3',n:'Rowing machine, buste appuyé',s:3,r:'8 à 12',rest:'2-3 min',cue:'Poitrine collée au coussin, coudes en arrière.'},
+      {id:'pull-4',n:'Face pull à la corde',s:2,r:'12 à 20',rest:'1 min 30',cue:'Poulie à hauteur du visage. Tire la corde vers le front, coudes hauts et écartés.'},
+      {id:'pull-5',n:'Curl biceps à la poulie basse',s:3,r:'8 à 12',rest:'1 min 30',cue:'Coudes fixes, pas d\'élan avec le dos.'}
+    ]},
+    {id:'legs',name:'Legs',sub:'Quadriceps, fessiers, ischios, mollets',ex:[
+      {id:'legs-add',n:'Adducteurs machine',s:2,r:'10 à 15',rest:'1 min 30',cue:'Écarte au maximum pour étirer, serre les jambes, retour lent.'},
+      {id:'legs-1',n:'Pendulum squat',s:3,r:'6 à 10',rest:'2-3 min',cue:'Le plus bas possible, talons à plat.'},
+      {id:'legs-2',n:'Leg curl',s:2,r:'8 à 12',rest:'2-3 min',cue:'Talons ramenés à fond, retour retenu.'},
+      {id:'legs-3',n:'Presse à cuisses, pieds en haut',s:3,r:'10 à 15',rest:'2-3 min',cue:'Pieds en haut du plateau pour les fessiers. Descends bas.'},
+      {id:'legs-4',n:'Mollets à la presse',s:2,r:'10 à 15',rest:'1 min 30',cue:'Même machine. Pause d\'une seconde en bas.'},
+      {id:'legs-5',n:'Leg extension',s:2,r:'10 à 15',rest:'1 min 30',cue:'Jambes tendues à fond, pause en haut.'}
+    ]},
+    {id:'abdos',name:'Abdos',bonus:true,sub:'Bonus. Après la séance de ton choix, si tu as le temps.',ex:[
+      {id:'abdos-1',n:'Relevé de jambes à la barre',s:2,r:'8 à 15',rest:'1 min 30',unit:'Version',ph:'genoux',text:true,cue:'Suspendu à la barre, sans balancer. Monte les genoux vers la poitrine, puis jambes tendues quand ça devient facile.'},
+      {id:'abdos-2',n:'Crunch à la poulie haute',s:2,r:'10 à 15',rest:'1 min 30',cue:'À genoux, corde derrière la tête. Enroule le dos pour amener les coudes vers les genoux, hanches fixes.'}
+    ]}
+  ];
+  var KEY='yanis-ppl-v2', app=document.getElementById('app');
+  var db={weeks:{}};
+  try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.weeks)db=o}}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+
+  function monday(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());var w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return x}
+  function key(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+  function shift(d,n){var x=new Date(d);x.setDate(x.getDate()+7*n);return x}
+  var NOW=monday(new Date()), cur=NOW;
+  function wk(d,create){var k=key(d);if(!db.weeks[k]&&create)db.weeks[k]={bw:'',sets:{}};return db.weeks[k]}
+  function label(d){var e=shift(d,1);e.setDate(e.getDate()-1);
+    var f=function(x,m){return x.toLocaleDateString('fr-FR',m?{day:'numeric',month:'short'}:{day:'numeric'})};
+    return f(d,d.getMonth()!==e.getMonth())+' au '+f(e,true)}
+  function getSet(d,ex,i,f){var w=wk(d);return (w&&w.sets[ex]&&w.sets[ex][i]&&w.sets[ex][i][f])||''}
+  // Dernière valeur notée avant la semaine affichée (jusqu'à 12 semaines en arrière)
+  function before(fn){for(var n=1;n<=12;n++){var v=fn(shift(cur,-n));if(v)return v}return ''}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+  function weekBar(){
+    var isNow=key(cur)===key(NOW);
+    return '<div class="week"><button type="button" data-go="-1" aria-label="Semaine précédente">‹</button>'
+      +'<div class="label"><b>'+esc(label(cur))+'</b><span class="'+(isNow?'now':'')+'">'+(isNow?'Semaine actuelle':(cur<NOW?'Semaine passée':'Semaine à venir'))+'</span></div>'
+      +'<button type="button" data-go="1" aria-label="Semaine suivante">›</button></div>'
+      +(isNow?'':'<button type="button" class="today" data-go="0">Revenir à la semaine actuelle</button>');
+  }
+
+  function home(){
+    var w=wk(cur), prevBw=before(function(d){var x=wk(d);return x&&x.bw});
+    var h=weekBar();
+    h+='<div class="bw"><label for="bw">Poids du corps<small>Le matin, à jeun, une fois dans la semaine</small></label>'
+      +'<input id="bw" inputmode="decimal" autocomplete="off" placeholder="'+esc(prevBw||'kg')+'" value="'+esc((w&&w.bw)||'')+'"></div>';
+    h+='<div class="days">';
+    P.forEach(function(day){
+      var total=0,done=0;
+      day.ex.forEach(function(x){for(var i=0;i<x.s;i++){total++;if(getSet(cur,x.id,i,'r'))done++}});
+      h+='<a class="daylink'+(day.bonus?' bonus':'')+(done===total?' done':'')+'" href="#'+day.id+'"><div><h2>'+day.name+'</h2><p>'+esc(day.sub)+'</p></div>'
+        +'<span class="count">'+done+' / '+total+' séries</span></a>';
+    });
+    h+='</div>';
+    h+='<img class="poster" src="stay-hard.jpg" alt="Stay hard" width="640" height="640">';
+    h+='<details><summary>Les règles</summary><ol>'
+      +'<li>Chaque série va à l\'échec : tu t\'arrêtes quand tu ne peux plus faire une répétition propre.</li>'
+      +'<li>Tu atteins le haut de la fourchette sur toutes tes séries : tu montes la charge la semaine suivante.</li>'
+      +'<li>Descente contrôlée, 2 à 3 secondes.</li>'
+      +'<li>Avant le premier gros exercice (chest press, tractions, pendulum squat) : 2 séries légères d\'échauffement, sans les noter.</li>'
+      +'<li>Machine prise : passe à l\'exercice suivant et reviens quand elle est libre.</li>'
+      +'<li>Mange un peu plus que d\'habitude. Si ton poids ne bouge pas en 2 semaines, ajoute une collation.</li>'
+      +'</ol></details>';
+    h+='<a class="statlink" href="#stats">Statistiques<span aria-hidden="true">›</span></a>';
+    h+='<p class="note">Tes données restent enregistrées sur ce téléphone, dans ce navigateur.</p>';
+    app.innerHTML=h;
+    document.getElementById('bw').addEventListener('input',function(){wk(cur,true).bw=this.value.trim();save()});
+  }
+
+  function session(day){
+    var h='<a class="back" href="#accueil">‹ Semaine</a>';
+    h+='<div class="head"><h1>'+day.name+'</h1><p>'+esc(label(cur))+'. En gris : ce que tu as fait la dernière fois.</p></div>';
+    day.ex.forEach(function(x,n){
+      h+='<article class="ex"><div class="top"><span class="n">'+(n+1)+'</span><h3>'+esc(x.n)+'</h3></div>'
+        +'<p class="meta"><b>'+x.s+' séries de '+x.r+' reps</b> · repos '+x.rest+'</p>'
+        +'<p class="cue">'+esc(x.cue)+'</p>'
+        +'<div class="cols"><span></span><span>'+(x.unit||'Charge')+'</span><span></span><span>Reps</span></div><div class="sets">';
+      for(var i=0;i<x.s;i++){
+        var pk=(function(i){return before(function(d){return getSet(d,x.id,i,'k')})})(i);
+        var pr=(function(i){return before(function(d){return getSet(d,x.id,i,'r')})})(i);
+        var id=x.id+'-'+i;
+        h+='<div class="set"><span class="i">'+(i+1)+'</span>'
+          +'<input id="'+id+'-k" data-ex="'+x.id+'" data-i="'+i+'" data-f="k" '+(x.text?'type="text"':'inputmode="decimal"')+' autocomplete="off" aria-label="'+esc(x.n)+', série '+(i+1)+', '+(x.unit||'charge')+'" placeholder="'+esc(pk||x.ph||'kg')+'" value="'+esc(getSet(cur,x.id,i,'k'))+'">'
+          +'<span class="x">×</span>'
+          +'<input id="'+id+'-r" data-ex="'+x.id+'" data-i="'+i+'" data-f="r" inputmode="numeric" autocomplete="off" aria-label="'+esc(x.n)+', série '+(i+1)+', répétitions" placeholder="'+esc(pr||'reps')+'" value="'+esc(getSet(cur,x.id,i,'r'))+'">'
+          +'</div>';
+      }
+      h+='</div></article>';
+    });
+    h+='<a class="back" href="#accueil">‹ Retour à la semaine</a>';
+    app.innerHTML=h;
+    window.scrollTo(0,0);
+  }
+
+  // ---- Statistiques ----
+  var pick='bw';
+  function num(s){if(s===undefined||s===null||s==='')return null;var v=parseFloat(String(s).replace(',','.'));return isFinite(v)?v:null}
+  function fmt(v){return String(Math.round(v*10)/10).replace('.',',')}
+  function findEx(id){var f=null;P.forEach(function(d){d.ex.forEach(function(x){if(x.id===id)f=x})});return f}
+  function keyDate(k){var p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+  // Un point par semaine : le poids du corps, ou la meilleure série de l'exercice
+  function series(){
+    var out=[],x=pick==='bw'?null:findEx(pick),byReps=x&&x.text;
+    Object.keys(db.weeks).sort().forEach(function(k){
+      var w=db.weeks[k];
+      if(!x){var v=num(w.bw);if(v!==null)out.push({k:k,v:v,t:fmt(v)+' kg'});return}
+      var best=null;
+      (w.sets[x.id]||[]).forEach(function(s){
+        if(!s)return;var kg=num(s.k),r=num(s.r),val=byReps?r:kg;
+        if(val===null)return;
+        if(!best||val>best.v||(val===best.v&&(r||0)>(best.r||0)))
+          best={k:k,v:val,r:r,t:byReps?(fmt(r)+' reps'+(s.k?' ('+s.k+')':'')):(fmt(kg)+' kg'+(r!==null?' × '+fmt(r):''))};
+      });
+      if(best)out.push(best);
+    });
+    return out;
+  }
+  function chartSvg(pts,unit){
+    var W=320,H=170,L=40,R=16,T=22,B=26;
+    var lo=Math.min.apply(null,pts.map(function(p){return p.v})),hi=Math.max.apply(null,pts.map(function(p){return p.v}));
+    var flat=lo===hi,ylo=flat?lo-1:lo,yhi=flat?hi+1:hi;
+    var t0=keyDate(pts[0].k).getTime(),t1=keyDate(pts[pts.length-1].k).getTime();
+    function X(p){return t1===t0?(L+(W-L-R)/2):L+(keyDate(p.k).getTime()-t0)/(t1-t0)*(W-L-R)}
+    function Y(v){return T+(yhi-v)/(yhi-ylo)*(H-T-B)}
+    var d=pts.map(function(p,i){return(i?'L':'M')+X(p).toFixed(1)+' '+Y(p.v).toFixed(1)}).join(' ');
+    var last=pts[pts.length-1],base=H-B;
+    var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Courbe en '+unit+', de '+fmt(pts[0].v)+' à '+fmt(last.v)+'">';
+    (flat?[lo]:[lo,hi]).forEach(function(v){
+      s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" style="stroke:var(--line)" stroke-dasharray="3 4"/>'
+        +'<text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" style="fill:var(--muted)">'+fmt(v)+'</text>';
+    });
+    s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+base+'" y2="'+base+'" style="stroke:var(--line)"/>';
+    if(pts.length>1){
+      s+='<path d="'+d+' L'+X(last).toFixed(1)+' '+base+' L'+X(pts[0]).toFixed(1)+' '+base+' Z" style="fill:var(--accent)" opacity=".12"/>'
+        +'<path d="'+d+'" fill="none" style="stroke:var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+    }
+    pts.forEach(function(p,i){var end=i===pts.length-1;
+      s+='<circle cx="'+X(p).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="'+(end?5:3)+'" style="fill:'+(end?'var(--accent)':'var(--surface)')+';stroke:var(--accent)" stroke-width="2"/>'});
+    s+='<text x="'+Math.min(X(last),W-R).toFixed(1)+'" y="'+Math.max(Y(last.v)-10,12).toFixed(1)+'" text-anchor="end" font-size="13" font-weight="600" style="fill:var(--ink)">'+fmt(last.v)+' '+unit+'</text>';
+    var df=function(k){return keyDate(k).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
+    s+='<text x="'+L+'" y="'+(H-8)+'" font-size="11" style="fill:var(--muted)">'+esc(df(pts[0].k))+'</text>';
+    if(pts.length>1)s+='<text x="'+(W-R)+'" y="'+(H-8)+'" text-anchor="end" font-size="11" style="fill:var(--muted)">'+esc(df(last.k))+'</text>';
+    return s+'</svg>';
+  }
+  function drawStats(){
+    var x=pick==='bw'?null:findEx(pick),pts=series(),unit=(x&&x.text)?'reps':'kg';
+    var title=x?x.n:'Poids du corps';
+    var sub=!x?'Ton poids noté chaque semaine.':(x.text?'Ta meilleure série de chaque semaine, en répétitions.':'Ta charge la plus lourde de chaque semaine.');
+    var h='<div class="chart"><h2>'+esc(title)+'</h2><p>'+sub+'</p>';
+    if(!pts.length)h+='<p class="empty">Rien de noté pour l\'instant. La courbe apparaîtra dès ta première semaine.</p>';
+    else{h+=chartSvg(pts,unit);if(pts.length===1)h+='<p>Un seul point pour l\'instant. La courbe se trace à partir de 2 semaines.</p>'}
+    h+='</div>';
+    if(pts.length){h+='<ul class="hist">';pts.slice().reverse().forEach(function(p){h+='<li><span>Semaine du '+esc(label(keyDate(p.k)))+'</span><b>'+esc(p.t)+'</b></li>'});h+='</ul>'}
+    document.getElementById('stat-out').innerHTML=h;
+  }
+  function stats(){
+    var h='<a class="back" href="#accueil">‹ Semaine</a><div class="head"><h1>Statistiques</h1></div>';
+    h+='<div class="pick"><label for="stat-pick">Afficher la courbe de</label><select id="stat-pick"><option value="bw">Poids du corps</option>';
+    P.forEach(function(d){h+='<optgroup label="'+d.name+'">';d.ex.forEach(function(x){h+='<option value="'+x.id+'">'+esc(x.n)+'</option>'});h+='</optgroup>'});
+    h+='</select></div><div id="stat-out" style="display:flex;flex-direction:column;gap:20px"></div>';
+    app.innerHTML=h;
+    var sel=document.getElementById('stat-pick');sel.value=pick;
+    sel.addEventListener('change',function(){pick=sel.value;drawStats()});
+    drawStats();window.scrollTo(0,0);
+  }
+
+  app.addEventListener('input',function(e){
+    var t=e.target;if(!t.dataset||!t.dataset.ex)return;
+    var w=wk(cur,true),ex=t.dataset.ex,i=+t.dataset.i;
+    if(!w.sets[ex])w.sets[ex]=[];
+    if(!w.sets[ex][i])w.sets[ex][i]={k:'',r:''};
+    w.sets[ex][i][t.dataset.f]=t.value.trim();save();
+  });
+  app.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-go]');if(!b)return;
+    var n=+b.dataset.go;cur=n===0?NOW:shift(cur,n);render();
+  });
+  // ---- Code d'entrée (simple barrière, mémorisée sur ce téléphone) ----
+  var OKKEY='yanis-ppl-ok',unlocked=false;
+  try{unlocked=localStorage.getItem(OKKEY)==='1'}catch(e){}
+  function gate(){
+    app.innerHTML='<form class="gate" id="gate"><h1>Programme PPL</h1><label for="code">Code d\'entrée</label>'
+      +'<input id="code" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">'
+      +'<button type="submit">Entrer</button><p id="gate-err" role="alert"></p></form>';
+    document.getElementById('gate').addEventListener('submit',function(e){
+      e.preventDefault();
+      if(document.getElementById('code').value.trim().toLowerCase()===atob('Y2FjYQ==')){
+        unlocked=true;try{localStorage.setItem(OKKEY,'1')}catch(err){}render();
+      }else document.getElementById('gate-err').textContent='Code incorrect. Réessaie.';
+    });
+  }
+  function render(){
+    if(!unlocked){gate();return}
+    var id=(location.hash||'').slice(1),day=null;
+    P.forEach(function(d){if(d.id===id)day=d});
+    if(day)session(day);else if(id==='stats')stats();else home();
+  }
+  window.addEventListener('hashchange',render);
+  render();
+})();
+</script>
+</body>
+</html>
