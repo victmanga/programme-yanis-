@@ -109,21 +109,18 @@ select{font:600 17px/1.2 var(--body);color:var(--ink);background:var(--surface);
       {id:'push-5',n:'Extension triceps à la poulie haute',s:3,r:'10 à 15',rest:'1 min 30',cue:'Coudes collés au corps, bras tendus en bas.'}
     ]},
     {id:'pull',name:'Pull',sub:'Dos, biceps, arrière d\'épaules',ex:[
-      {id:'pull-1',n:'Tractions',s:3,r:'3 à 8',rest:'2-3 min',unit:'Aide',ph:'élastique',text:true,cue:'Séries 1 et 2 avec élastique. Série 3 en négatives : monte en sautant, descends en 5 secondes.'},
+      {id:'pull-1',n:'Tractions',s:3,dose:'3 séries jusqu\'à l\'échec',rest:'2-3 min',unit:'Type',ph:'normale',text:true,cue:'Va jusqu\'à l\'échec. Si tu n\'arrives pas à en faire une, essaie quand même à chaque série. Et si ça ne passe pas, fais des négatives : monte en sautant, puis descends en 5 secondes.'},
       {id:'pull-2',n:'Tirage vertical',s:2,r:'8 à 12',rest:'2-3 min',cue:'Barre vers le haut des pecs, bras tendus au retour.'},
       {id:'pull-3',n:'Rowing machine, buste appuyé',s:3,r:'8 à 12',rest:'2-3 min',cue:'Poitrine collée au coussin, coudes en arrière.'},
       {id:'pull-4',n:'Face pull à la corde',s:2,r:'12 à 20',rest:'1 min 30',cue:'Poulie à hauteur du visage. Tire la corde vers le front, coudes hauts et écartés.'},
       {id:'pull-5',n:'Curl biceps à la poulie basse',s:3,r:'8 à 12',rest:'1 min 30',cue:'Coudes fixes, pas d\'élan avec le dos.'}
     ]},
-    {id:'legs',name:'Legs',sub:'Quadriceps, fessiers, ischios, mollets',ex:[
+    {id:'legs',name:'Legs',sub:'Quadriceps, fessiers, ischios, abdos',ex:[
       {id:'legs-add',n:'Adducteurs machine',s:2,r:'10 à 15',rest:'1 min 30',cue:'Écarte au maximum pour étirer, serre les jambes, retour lent.'},
       {id:'legs-1',n:'Pendulum squat',s:3,r:'6 à 10',rest:'2-3 min',cue:'Le plus bas possible, talons à plat.'},
       {id:'legs-2',n:'Leg curl',s:2,r:'8 à 12',rest:'2-3 min',cue:'Talons ramenés à fond, retour retenu.'},
       {id:'legs-3',n:'Presse à cuisses, pieds en haut',s:3,r:'10 à 15',rest:'2-3 min',cue:'Pieds en haut du plateau pour les fessiers. Descends bas.'},
-      {id:'legs-4',n:'Mollets à la presse',s:2,r:'10 à 15',rest:'1 min 30',cue:'Même machine. Pause d\'une seconde en bas.'},
-      {id:'legs-5',n:'Leg extension',s:2,r:'10 à 15',rest:'1 min 30',cue:'Jambes tendues à fond, pause en haut.'}
-    ]},
-    {id:'abdos',name:'Abdos',bonus:true,sub:'Bonus. Après la séance de ton choix, si tu as le temps.',ex:[
+      {id:'legs-5',n:'Leg extension',s:2,r:'10 à 15',rest:'1 min 30',cue:'Jambes tendues à fond, pause en haut.'},
       {id:'abdos-1',n:'Relevé de jambes à la barre',s:2,r:'8 à 15',rest:'1 min 30',unit:'Version',ph:'genoux',text:true,cue:'Suspendu à la barre, sans balancer. Monte les genoux vers la poitrine, puis jambes tendues quand ça devient facile.'},
       {id:'abdos-2',n:'Crunch à la poulie haute',s:2,r:'10 à 15',rest:'1 min 30',cue:'À genoux, corde derrière la tête. Enroule le dos pour amener les coudes vers les genoux, hanches fixes.'}
     ]}
@@ -187,7 +184,7 @@ select{font:600 17px/1.2 var(--body);color:var(--ink);background:var(--surface);
     h+='<div class="head"><h1>'+day.name+'</h1><p>'+esc(label(cur))+'. En gris : ce que tu as fait la dernière fois.</p></div>';
     day.ex.forEach(function(x,n){
       h+='<article class="ex"><div class="top"><span class="n">'+(n+1)+'</span><h3>'+esc(x.n)+'</h3></div>'
-        +'<p class="meta"><b>'+x.s+' séries de '+x.r+' reps</b> · repos '+x.rest+'</p>'
+        +'<p class="meta"><b>'+(x.dose||(x.s+' séries de '+x.r+' reps'))+'</b> · repos '+x.rest+'</p>'
         +'<p class="cue">'+esc(x.cue)+'</p>'
         +'<div class="cols"><span></span><span>'+(x.unit||'Charge')+'</span><span></span><span>Reps</span></div><div class="sets">';
       for(var i=0;i<x.s;i++){
